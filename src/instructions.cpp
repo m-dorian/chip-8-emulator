@@ -92,43 +92,42 @@ void CHIP::_8XY4() // set VX += VY, if result bigger than 8 bits, VF = 1, otherw
 { 
   uint8_t x = (opcode & 0xF00) >> 8; 
   uint8_t y = (opcode & 0xF0) >> 4;
+  uint8_t flag = (registers[x] + registers[y] >= 255);
   uint16_t result = registers[x] + registers[y]; 
-  if(result > 255) 
-    registers[0xF] = 1; 
-  else registers[0xF] = 0;  
   registers[x] = result & 0xFF; 
+  registers[0xF] = flag;
 }
 void CHIP::_8XY5() // set VX -= VY, if VX > VY, VF = 1, otherwise 0;
 { 
   uint8_t x = (opcode & 0xF00) >> 8; 
   uint8_t y = (opcode & 0xF0) >> 4;
-  if(registers[x] > registers[y]) 
-    registers[0xF] = 1; 
-  else registers[0xF] = 0; 
+  uint8_t flag = registers[x] >= registers[y];
   registers[x] -= registers[y]; 
+  registers[0xF] = flag;
 }
 void CHIP::_8XY6() // VX >>= 1, if LSB of VX == 1, VF = 1, otherwise VF = 0
 {
   uint8_t x = (opcode & 0xF00) >> 8;
   uint8_t lsb = registers[x] & 1; 
-  registers[0xF] = lsb; 
-  registers[x] >>= 1; 
+  uint8_t flag = lsb;
+  registers[x] >>= 1;
+  registers[0xF] = flag; 
 }
 void CHIP::_8XY7() // set VX = VY - VX, if VY > VX, VF = 1, otherwise 0;
 { 
   uint8_t x = (opcode & 0xF00) >> 8; 
   uint8_t y = (opcode & 0xF0) >> 4;
-  if(registers[y] > registers[x]) 
-    registers[0xF] = 1; 
-  else registers[0xF] = 0; 
+  uint8_t flag = registers[y] >= registers[x]; 
   registers[x] = registers[y] - registers[x]; 
+  registers[0xF] = flag;
 }
 void CHIP::_8XYE() // VX >>= 1, if MSB of VX == 1, VF = 1, otherwise VF = 0
 { 
   uint8_t x = (opcode & 0xF00) >> 8;
-  uint8_t msb = registers[x] & 0x80; 
-  registers[0xF] = msb; 
+  uint8_t msb = registers[x] >> 7; 
+  uint8_t flag = msb; 
   registers[x] <<= 1; 
+  registers[0xF] = flag;
 }
 void CHIP::_9XY0() // skip next instruction if VX != VY
 { 
@@ -203,13 +202,13 @@ void CHIP::_DXYN()
 void CHIP::_EX9E() // If key corresponding to the value of VX is pressed, skip next instruction. 
 { 
   uint8_t x = (opcode & 0xF00) >> 8;
-  uint8_t key = registers[x]; 
+  uint8_t key = registers[x] & 0xF; 
   if(keypad[key]) programCounter += 2; 
 }
 void CHIP::_EXA1() // If key corresponding to the value of VX is not pressed, skip next instruction. 
 { 
   uint8_t x = (opcode & 0xF00) >> 8;
-  uint8_t key = registers[x]; 
+  uint8_t key = registers[x] & 0xF; 
   if(!keypad[key]) programCounter += 2;
 }
 void CHIP::_FX07() 
@@ -219,68 +218,12 @@ void CHIP::_FX07()
 }
 void CHIP::_FX0A() 
 { 
-    SDL_Event event; 
     uint8_t x = (opcode & 0xF00) >> 8;
-    while(SDL_WaitEvent(&event) != 0) 
-    {   
-         if(event.type == SDL_KEYDOWN) 
-        { 
-          switch(event.key.keysym.sym) 
-          { 
-            case SDLK_1: 
-            registers[x] = 1;
-            break; 
-            case SDLK_2: 
-            registers[x] = 2; 
-            break; 
-            case SDLK_3: 
-            registers[x] = 3; 
-            break; 
-            case SDLK_4: 
-            registers[x] = 0xC; 
-            break; 
-            case SDLK_q: 
-            registers[x] = 4; 
-            break; 
-            case SDLK_w: 
-            registers[x] = 5; 
-            break; 
-            case SDLK_e: 
-            registers[x] = 6;
-            break; 
-            case SDLK_r: 
-            registers[x] = 0xD; 
-            break;
-            case SDLK_a: 
-            registers[x] = 7; 
-            break; 
-            case SDLK_s: 
-            registers[x] = 8; 
-            break; 
-            case SDLK_d: 
-            registers[x] = 9; 
-            break;
-            case SDLK_f: 
-            registers[x] = 0xE; 
-            break; 
-            case SDLK_z:
-            registers[x] = 0xA; 
-            break; 
-            case SDLK_x: 
-            registers[x] = 0; 
-            break; 
-            case SDLK_c: 
-            registers[x] = 0xB; 
-            break;
-            case SDLK_v: 
-            registers[x] = 0xF; 
-            break;
-            default: 
-            break;
-          }
-        } 
+    for (uint8_t k = 0; k < 16; k++)
+    if (keypad[k]) { registers[x] = k; return; }
+  programCounter -= 2;   // no key yet: repeat this instruction next cycle
 }
-}
+
 void CHIP::_FX15() 
 { 
   uint8_t x = (opcode & 0xF00) >> 8;

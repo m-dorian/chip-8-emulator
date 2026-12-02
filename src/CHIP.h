@@ -6,24 +6,28 @@
 #include <SDL2/SDL.h>
 #include <string>
 
+constexpr int CYCLES_PER_FRAME = 10;
 class CHIP { 
     public: 
     std::vector<uint8_t> registers = std::vector<uint8_t>(16); 
     std::vector<uint8_t> memory = std::vector<uint8_t>(4096, 0); 
-    uint16_t indexRegister; 
+    uint16_t indexRegister = 0; 
     uint16_t programCounter = 0x200; // Adddress at which ROM is loaded 
     std::vector<uint16_t> stack = std::vector<uint16_t>(16); 
     std::vector<uint8_t> display = std::vector<uint8_t>(64 * 32); 
     std::vector<uint8_t> keypad = std::vector<uint8_t>(16, 0); 
     uint8_t stackPointer = 0; 
-    uint8_t delayTimer; 
-    uint8_t soundTimer; 
+    uint8_t delayTimer = 0; 
+    uint8_t soundTimer = 0; 
     uint16_t opcode; 
     bool running = true; 
     SDL_Window* window = NULL; 
     SDL_Renderer* renderer = NULL; 
     int PIXEL_WIDTH; 
     int PIXEL_HEIGHT; 
+     const SDL_Keycode keymap[16] = {
+  SDLK_x, SDLK_1, SDLK_2, SDLK_3, SDLK_q, SDLK_w, SDLK_e, SDLK_a,
+  SDLK_s, SDLK_d, SDLK_z, SDLK_c, SDLK_4, SDLK_r, SDLK_f, SDLK_v };
     //Core
     CHIP(const int SCREEN_WIDTH, const int SCREEN_HEIGHT);
     void loop(); 

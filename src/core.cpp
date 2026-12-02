@@ -52,6 +52,7 @@ void CHIP::loop()
 { 
     while(running) 
   { 
+    uint16_t start = SDL_GetTicks();
     SDL_Event event; 
     while(SDL_PollEvent(&event) != 0) 
     {   
@@ -59,129 +60,29 @@ void CHIP::loop()
         { 
             return;
         }
-        else if(event.type == SDL_KEYDOWN) 
+        else if(event.type == SDL_KEYDOWN || event.type == SDL_KEYUP) 
         { 
-          switch(event.key.keysym.sym) 
-          { 
-            case SDLK_1: 
-            keypad[1] = 1;
-            break; 
-            case SDLK_2: 
-            keypad[2] = 1; 
-            break; 
-            case SDLK_3: 
-            keypad[3] = 1; 
-            break; 
-            case SDLK_4: 
-            keypad[0xC] = 1; 
-            break; 
-            case SDLK_q: 
-            keypad[4] = 1; 
-            break; 
-            case SDLK_w: 
-            keypad[5] = 1; 
-            break; 
-            case SDLK_e: 
-            keypad[6] = 1;
-            break; 
-            case SDLK_r: 
-            keypad[0xD] = 1; 
-            break;
-            case SDLK_a: 
-            keypad[7] = 1; 
-            break; 
-            case SDLK_s: 
-            keypad[8] = 1; 
-            break; 
-            case SDLK_d: 
-            keypad[9] = 1; 
-            break;
-            case SDLK_f: 
-            keypad[0xE] = 1; 
-            break; 
-            case SDLK_z:
-            keypad[0xA] = 1; 
-            break; 
-            case SDLK_x: 
-            keypad[0] = 1; 
-            break; 
-            case SDLK_c: 
-            keypad[0xB] = 1; 
-            break;
-            case SDLK_v: 
-            keypad[0xF] = 1; 
-            break;
-            default: 
-            break;
-          }
-        }
-        else if(event.type == SDL_KEYUP) 
-        { 
-          switch(event.key.keysym.sym) 
-          { 
-            case SDLK_1: 
-            keypad[1] = 0;
-            break; 
-            case SDLK_2: 
-            keypad[2] = 0; 
-            break; 
-            case SDLK_3: 
-            keypad[3] = 0; 
-            break; 
-            case SDLK_4: 
-            keypad[0xC] = 0; 
-            break; 
-            case SDLK_q: 
-            keypad[4] = 0; 
-            break; 
-            case SDLK_w: 
-            keypad[5] = 0; 
-            break; 
-            case SDLK_e: 
-            keypad[6] = 0;
-            break; 
-            case SDLK_r: 
-            keypad[0xD] = 0; 
-            break;
-            case SDLK_a: 
-            keypad[7] = 0; 
-            break; 
-            case SDLK_s: 
-            keypad[8] = 0; 
-            break; 
-            case SDLK_d: 
-            keypad[9] = 0; 
-            break;
-            case SDLK_f: 
-            keypad[0xE] = 0; 
-            break; 
-            case SDLK_z:
-            keypad[0xA] = 0; 
-            break; 
-            case SDLK_x: 
-            keypad[0] = 0; 
-            break; 
-            case SDLK_c: 
-            keypad[0xB] = 0; 
-            break;
-            case SDLK_v: 
-            keypad[0xF] = 0; 
-            break;
-            default: 
-            break;
+          for(int k = 0; k < 16; k++)
+          {
+            if(event.key.keysym.sym == keymap[k]) keypad[k] = (event.type == SDL_KEYDOWN);
           }
         }
     } 
+
       if(programCounter <= 0xFFF) 
-      {
-        getNextInstruction(); 
-        //std::cout << std::hex << opcode << '\n';  
-        decodeNextInstruction(); 
+      { 
+        for(int c = 0; c < CYCLES_PER_FRAME && programCounter <= 0xFFF; c++)
+        {
+          getNextInstruction(); 
+          //std::cout << std::hex << opcode << '\n';  
+          decodeNextInstruction();
+        } 
       } 
       if(delayTimer > 0) --delayTimer; 
       if(soundTimer > 0) --soundTimer;
-      updateDisplay(); 
-      SDL_Delay(4);
+      updateDisplay();
+      uint16_t elapsed = SDL_GetTicks() - start;
+      if(elapsed < 16) SDL_Delay(16 - elapsed); 
   }
 }
 void CHIP::getNextInstruction() 
@@ -295,6 +196,7 @@ void CHIP::decodeNextInstruction()
         default: 
         break;
       }
+      break;
     }
     case 0x9: 
     { 
