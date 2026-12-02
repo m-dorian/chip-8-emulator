@@ -30,18 +30,18 @@ CHIP::CHIP(const int SCREEN_WIDTH, const int SCREEN_HEIGHT)
   { 
     memory[i + FONT_START] = font[i]; 
   }
-  if(SDL_Init(SDL_INIT_EVERYTHING) < 0) 
+  if(SDL_Init(SDL_INIT_VIDEO < 0)) 
     {
         std::cout << "Error initializing SDL: " << SDL_GetError() << std::endl; 
         
     }
-    window = SDL_CreateWindow("CHIP-8 Emulator", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_SHOWN); 
+    window = SDL_CreateWindow("CHIP-8 Emulator",SCREEN_WIDTH, SCREEN_HEIGHT, 0); 
     if(window == 0) 
     { 
         std::cout << "Error creating window: " << SDL_GetError() << std::endl; 
         
     }
-    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    renderer = SDL_CreateRenderer(window, nullptr);
     if(renderer == 0) 
     {  
         std::cout << "Error creating renderer: " << SDL_GetError() << std::endl; 
@@ -56,15 +56,15 @@ void CHIP::loop()
     SDL_Event event; 
     while(SDL_PollEvent(&event) != 0) 
     {   
-        if(event.type == SDL_QUIT)
+        if(event.type == SDL_EVENT_QUIT)
         { 
             return;
         }
-        else if(event.type == SDL_KEYDOWN || event.type == SDL_KEYUP) 
+        else if(event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) 
         { 
           for(int k = 0; k < 16; k++)
           {
-            if(event.key.keysym.sym == keymap[k]) keypad[k] = (event.type == SDL_KEYDOWN);
+            if(event.key.key == keymap[k]) keypad[k] = (event.type == SDL_EVENT_KEY_DOWN);
           }
         }
     } 
@@ -320,7 +320,7 @@ void CHIP::updateDisplay()
   {
     for(int j = 0; j < 32; j++) 
     { 
-      SDL_Rect pixel = {i * PIXEL_WIDTH, j * PIXEL_HEIGHT, PIXEL_WIDTH, PIXEL_HEIGHT}; 
+      SDL_FRect pixel = {(float)i * PIXEL_WIDTH, (float)j * PIXEL_HEIGHT, (float)PIXEL_WIDTH, (float)PIXEL_HEIGHT}; 
       SDL_SetRenderDrawColor(renderer, display[j * 64 + i] * 255, display[j * 64 + i] * 255, display[j * 64 + i] * 255, 255);
       SDL_RenderFillRect(renderer, &pixel);
     }
