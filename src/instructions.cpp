@@ -6,12 +6,12 @@ void CHIP::_00EE() // sets PC to address at the top of the stack, then decrement
   programCounter = stack[stackPointer];  
 }
 void CHIP::_00E0() //clears the screen
-{ //std::cout << "called 00E0\n" ; 
+{ 
   std::fill(display.begin(), display.end(), 0); 
 }
 
 void CHIP::_1NNN() // sets PC to nnn
-{ //std::cout << "called 1NNN\n"; 
+{ 
   programCounter = opcode & 0xFFF;
 }
 
@@ -50,13 +50,13 @@ void CHIP::_5XY0() // skip next instruction if VX == VY
   }
 }
 void CHIP::_6XKK() //puts kk into register VX
-{ //std::cout << "called 6XKK\n"; 
+{  
   uint8_t x = (opcode & 0xF00) >> 8;
   uint8_t kk = opcode & 0xFF; 
   registers[x] = kk; 
 }
 void CHIP::_7XKK() //adds kk to register VX
-{ //std::cout << "called 7XKK\n"; 
+{  
   uint8_t x = (opcode & 0xF00) >> 8; 
   registers[x] += opcode & 0xFF;
 }
@@ -137,11 +137,10 @@ void CHIP::_9XY0() // skip next instruction if VX != VY
 }
 
 void CHIP::_ANNN() //register I is set to nnn
-{ //std::cout << "called ANNN\n"; 
+{ 
   uint16_t nnn = opcode & 0xFFF; 
   indexRegister = nnn;
-  //std::cout << std::hex << opcode << '\n'; 
-  //std::cout << std::hex << nnn << '\n' << '\n';  
+   
 }
 void CHIP::_BNNN() // PC = nnn + V0
 { 
@@ -157,25 +156,17 @@ void CHIP::_CXKK() // VX = random byte & kk
 }
 void CHIP::_DXYN() 
 { 
-  //std::cout << "called DXYN\n"; 
+  
   uint8_t x = (opcode & 0xF00) >> 8;
   uint8_t y = (opcode & 0xF0) >> 4;
   int coordX = registers[x] % 64; 
   int coordY = registers[y] % 32; 
-  //std::cout << "coordX is " << coordX << '\n' << "coordY is " << coordY << '\n'; 
   uint16_t N = opcode & 0xF;
   registers[0xF] = 0; 
-  //std::cout << "before update\n";
-  for (int i = 0; i < 32; i++) {
-    for (int j = 0; j < 64; j++) {
-        //std::cout << static_cast<int>(display[i * 64 + j]) << " ";
-    }
-    //std::cout << '\n';
-}
+ 
   for(int i = 0; i < N; ++i) 
   { 
     uint8_t spriteRow = memory[indexRegister + i]; 
-    //std::cout << std::bitset<8>(spriteRow) << '\n'; 
     for(int j = 0; j < 8; ++j) 
     { 
       if(coordX + j < 64 && coordY + i < 32)
@@ -191,13 +182,7 @@ void CHIP::_DXYN()
       }
     }
   }
-  //std::cout << "after update\n";
-  for (int i = 0; i < 32; i++) {
-    for (int j = 0; j < 64; j++) {
-        //std::cout << static_cast<int>(display[i * 64 + j]) << " ";
-    }
-    //std::cout << '\n';
-    }
+
 }
 void CHIP::_EX9E() // If key corresponding to the value of VX is pressed, skip next instruction. 
 { 

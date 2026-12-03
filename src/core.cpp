@@ -30,21 +30,22 @@ CHIP::CHIP(const int SCREEN_WIDTH, const int SCREEN_HEIGHT)
   { 
     memory[i + FONT_START] = font[i]; 
   }
-  if(SDL_Init(SDL_INIT_VIDEO < 0)) 
+  if(!SDL_Init(SDL_INIT_VIDEO )) 
     {
         std::cout << "Error initializing SDL: " << SDL_GetError() << std::endl; 
-        
+        return;
     }
     window = SDL_CreateWindow("CHIP-8 Emulator",SCREEN_WIDTH, SCREEN_HEIGHT, 0); 
     if(window == 0) 
     { 
         std::cout << "Error creating window: " << SDL_GetError() << std::endl; 
-        
+        return;
     }
     renderer = SDL_CreateRenderer(window, nullptr);
     if(renderer == 0) 
     {  
-        std::cout << "Error creating renderer: " << SDL_GetError() << std::endl; 
+        std::cout << "Error creating renderer: " << SDL_GetError() << std::endl;
+        return; 
     }
 }
 
@@ -74,7 +75,6 @@ void CHIP::loop()
         for(int c = 0; c < CYCLES_PER_FRAME && programCounter <= 0xFFF; c++)
         {
           getNextInstruction(); 
-          //std::cout << std::hex << opcode << '\n';  
           decodeNextInstruction();
         } 
       } 
@@ -91,13 +91,11 @@ void CHIP::getNextInstruction()
   opcode = opcode << 8; 
   opcode = opcode | memory[programCounter + 1]; 
   programCounter += 2; 
-  //std::cout << std::hex << opcode << ' ';
 }
 
 void CHIP::decodeNextInstruction() 
 { 
   uint16_t firstNibble = opcode >> 12;
-  //std::cout << "nibble equal to " << firstNibble << '\n'; 
   switch(firstNibble) 
   { 
     case 0x0: 
